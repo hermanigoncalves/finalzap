@@ -12,6 +12,14 @@ if (typeof window !== "undefined") {
 
 const INJECTED_STYLES = `
   .gsap-reveal { visibility: hidden; }
+  .hero-text-wrapper .gsap-reveal { visibility: visible; }
+  .cinematic-track { height: var(--cinematic-track-height); }
+  @media (prefers-reduced-motion: reduce), (max-height: 560px) {
+      .cinematic-track { height: auto; }
+      .cinematic-track .cinematic-stage { position: relative; height: auto; min-height: 0; }
+      .cinematic-track .hero-text-wrapper { position: relative; padding-block: 3rem; }
+      .cinematic-track .cta-wrapper, .cinematic-track .cinematic-card-layer { display: none; }
+  }
 
   .film-grain {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -457,6 +465,7 @@ export interface HeroCtaConfig {
   target?: string;
   rel?: string;
   ariaLabel?: string;
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
   icon?: React.ReactNode;
 }
 
@@ -609,6 +618,8 @@ export function CinematicHero({
   const ringStroke = isForest ? "#D4A417" : "#3B82F6";
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px), (pointer: coarse)").matches) return;
+
     let frameId = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -649,7 +660,7 @@ export function CinematicHero({
   }, [scrollContainerRef]);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)").matches) return;
     const detectedScroller = scrollContainerRef?.current ?? findScrollContainer(trackRef.current);
     scrollerRef.current = detectedScroller;
     const scroller = detectedScroller instanceof Window ? undefined : detectedScroller;
@@ -705,21 +716,10 @@ export function CinematicHero({
     const initialCard = getCollapsedCardMetrics();
 
     const ctx = gsap.context(() => {
-      if (prefersReducedMotion) {
-        gsap.set([".text-track", ".text-days", ".hero-initial-extra"], {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          filter: "none",
-          rotationX: 0,
-          clearProps: "clipPath",
-        });
-      } else {
-        gsap.set(".text-track", { autoAlpha: 0, y: 60, scale: 0.85, filter: "blur(20px)", rotationX: -20 });
-        gsap.set(".text-days", { autoAlpha: 1, clipPath: "inset(-30% 100% -30% -10%)" });
-        if (showInitialCta || heroLead) {
-          gsap.set(".hero-initial-extra", { autoAlpha: 0, y: 24 });
-        }
+      gsap.set(".text-track", { y: 24, scale: 0.97, rotationX: -6 });
+      gsap.set(".text-days", { autoAlpha: 1 });
+      if (showInitialCta || heroLead) {
+        gsap.set(".hero-initial-extra", { y: 12 });
       }
 
       gsap.set(".main-card", {
@@ -735,7 +735,7 @@ export function CinematicHero({
       gsap.set([".card-left-text", ".card-right-text", ".mockup-scroll-wrapper", ".floating-badge", ".phone-widget"], { autoAlpha: 0 });
       gsap.set(".cta-wrapper", { autoAlpha: 0, scale: 0.8, filter: "blur(30px)", pointerEvents: "none" });
 
-      if (!prefersReducedMotion) {
+      {
         const introTl = gsap.timeline({ delay: 0.25 });
         introTl
           .to(".text-track", { duration: 1.5, autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", rotationX: 0, ease: "expo.out" })
@@ -752,7 +752,7 @@ export function CinematicHero({
           ...(scroller ? { scroller } : {}),
           start: "top top",
           end: "bottom bottom",
-          scrub: prefersReducedMotion ? true : 1,
+          scrub: 1,
           invalidateOnRefresh: true,
         },
       });
@@ -858,6 +858,7 @@ export function CinematicHero({
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
               href={primaryHref}
+              onClick={primaryCta?.onClick}
               target={primaryCta?.target}
               rel={primaryRel}
               aria-label={primaryCta?.ariaLabel ?? primaryCta?.label ?? "Quero organizar minha vida agora"}
@@ -874,6 +875,7 @@ export function CinematicHero({
             {secondaryCta && (
               <a
                 href={secondaryHref}
+                onClick={secondaryCta?.onClick}
                 target={secondaryCta.target}
                 rel={secondaryRel}
                 aria-label={secondaryCta.ariaLabel ?? secondaryCta.label}
@@ -898,6 +900,7 @@ export function CinematicHero({
           <div className="dh-dbutton-row">
             <DitherButton
               href={primaryHref}
+              onClick={primaryCta?.onClick}
               target={primaryCta?.target}
               rel={primaryRel}
               aria-label={primaryCta?.ariaLabel ?? primaryCta?.label ?? "Explore"}
@@ -907,6 +910,7 @@ export function CinematicHero({
             <DitherButton
               quiet
               href={secondaryHref}
+              onClick={secondaryCta?.onClick}
               target={secondaryCta?.target}
               rel={secondaryRel}
               aria-label={secondaryCta?.ariaLabel ?? secondaryCta?.label ?? "Learn more"}
@@ -928,6 +932,7 @@ export function CinematicHero({
         <div className="flex flex-col sm:flex-row gap-6">
           <a
             href={primaryHref}
+            onClick={primaryCta?.onClick}
             target={primaryCta?.target}
             rel={primaryRel}
             aria-label={primaryCta?.ariaLabel ?? `${primaryCta?.sublabel ?? "Download on the"} ${primaryCta?.label ?? "App Store"}`}
@@ -943,6 +948,7 @@ export function CinematicHero({
           </a>
           <a
             href={secondaryHref}
+            onClick={secondaryCta?.onClick}
             target={secondaryCta?.target}
             rel={secondaryRel}
             aria-label={secondaryCta?.ariaLabel ?? `${secondaryCta?.sublabel ?? "Get it on"} ${secondaryCta?.label ?? "Google Play"}`}
@@ -971,13 +977,13 @@ export function CinematicHero({
   return (
     <div
       ref={trackRef}
-      className={cn("relative w-full", className)}
-      style={{ height: `calc(100vh + ${scrollDistancePx}px)` }}
+      className={cn("cinematic-track relative w-full", className)}
+      style={{ "--cinematic-track-height": `calc(100svh + ${scrollDistancePx}px)` } as React.CSSProperties}
       {...props}
     >
       <div
         ref={containerRef}
-        className="sticky top-0 w-full h-[100svh] min-h-screen overflow-hidden flex items-center justify-center bg-background text-foreground font-sans antialiased"
+        className="cinematic-stage sticky top-0 w-full h-[100svh] overflow-hidden flex items-center justify-center bg-background text-foreground font-sans antialiased"
         style={{ perspective: "1500px" }}
       >
         <style dangerouslySetInnerHTML={{ __html: INJECTED_STYLES }} />
@@ -1008,16 +1014,11 @@ export function CinematicHero({
               taglineClassName ?? "text-5xl md:text-7xl lg:text-[6rem]"
             )}
           >
-            {tagline1}
+            {tagline1}{' '}
+            <span className="text-days gsap-reveal text-silver-matte block font-extrabold">
+              {tagline2}
+            </span>
           </h1>
-          <p
-            className={cn(
-              "text-days gsap-reveal text-silver-matte font-extrabold tracking-tighter px-8 py-6 -my-6",
-              taglineClassName ?? "text-5xl md:text-7xl lg:text-[6rem]"
-            )}
-          >
-            {tagline2}
-          </p>
           {(heroLead || showInitialCta) && (
             <div className="hero-initial-extra gsap-reveal mt-5 sm:mt-7 flex flex-col items-center gap-5 sm:gap-6 max-w-2xl mx-auto">
               {heroLead && (
@@ -1074,7 +1075,7 @@ export function CinematicHero({
           })()}
         </div>
 
-        <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none" style={{ perspective: "1500px" }}>
+        <div className="cinematic-card-layer absolute inset-0 z-20 flex items-center justify-center pointer-events-none" style={{ perspective: "1500px" }}>
           <div
             ref={mainCardRef}
             className={cn(

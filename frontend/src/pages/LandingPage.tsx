@@ -20,6 +20,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import LayoutPublico from '../components/landing/LayoutPublico';
+import HeroLanding from '../components/landing/HeroLanding';
 import MesaVivaSimulador from '../components/landing/MesaVivaSimulador';
 import CardsProblemasSolucoes from '../components/landing/CardsProblemasSolucoes';
 import { ITENS_INCLUSOS_PLANO, PASSOS_ATIVACAO, PERGUNTAS_FAQ, PRECO_DIARIO, PRECO_MENSAL } from '../components/landing/dadosLanding';
@@ -73,77 +74,11 @@ export default function LandingPage() {
 
   return (
     <LayoutPublico isHome origemMobileCta="barra_mobile">
-      <section
-        id="topo"
-        className="relative overflow-hidden bg-[#07291F] lp-grid-dark text-white"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-gold-500/60 to-transparent"
-        />
+      <HeroLanding />
 
-        <div className="mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 lg:px-8 lg:pt-14 lg:pb-20">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-5 space-y-5">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand-gold-500/40 bg-[#0B3D2E] px-3.5 py-1.5 text-xs font-bold tracking-wide text-brand-gold-400">
-                FINALZAP — Seu assistente pessoal inteligente
-              </p>
-
-              <h1 className="text-[2rem] sm:text-5xl lg:text-[3.1rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
-                Sua vida financeira e seus compromissos{' '}
-                <span className="text-brand-gold-400">
-                  organizados em um só lugar: no WhatsApp.
-                </span>
-              </h1>
-
-              <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#D2E4DB]">
-                Mande um texto ou áudio registrando seus gastos, registre receitas, organize sua
-                agenda e receba lembretes automáticos. Tudo de forma simples, prática e
-                inteligente, sem precisar baixar outro aplicativo.
-              </p>
-
-              <div className="space-y-4 pt-1">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                  <a
-                    href={montarLinkCheckout('hero_primario')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => rastrearCliqueAssinatura('hero_primario')}
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-gold-500 px-6 py-4 text-sm sm:text-[15px] font-extrabold text-[#062119] shadow-[0_18px_40px_-12px_rgba(212,164,23,0.55)] transition-all hover:bg-brand-gold-400 hover:-translate-y-0.5"
-                  >
-                    <span>Quero organizar minha vida agora</span>
-                    <ArrowRight size={17} aria-hidden="true" />
-                  </a>
-
-                  <a
-                    href="#simulador"
-                    className="inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-white/20 bg-white/5 px-5 py-4 text-sm font-semibold text-white transition-colors hover:border-brand-gold-400/50 hover:bg-white/10"
-                  >
-                    Testar demonstração ao vivo
-                  </a>
-                </div>
-
-                <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#CFE2D8]">
-                  <li className="inline-flex items-center gap-1.5">
-                    <ShieldCheck size={15} className="text-brand-gold-400 shrink-0" aria-hidden="true" />
-                    <span>Sem fidelidade • Garantia de 7 dias</span>
-                  </li>
-                  <li className="inline-flex items-center gap-1.5">
-                    <Check size={15} className="text-brand-green-500 shrink-0" aria-hidden="true" />
-                    <span>Plano único R$ {PRECO_MENSAL}/mês</span>
-                  </li>
-                  <li className="inline-flex items-center gap-1.5">
-                    <Lock size={15} className="text-brand-gold-400 shrink-0" aria-hidden="true" />
-                    <span>Não pede senha bancária</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <MesaVivaSimulador />
-            </div>
-          </div>
+      <section aria-label="Demonstração do FinalZap" className="bg-[#07291F] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl">
+          <MesaVivaSimulador />
         </div>
       </section>
 
