@@ -46,7 +46,7 @@ const STATUS_DIGITANDO: Record<TipoEntradaSimulador, string> = {
 
 type FaseAnimacao = 'enviando' | 'digitando' | 'respondido';
 
-const DURACAO_CICLO_MS = 4800;
+const DURACAO_CICLO_MS = 7500;
 
 export default function MesaVivaSimulador({ compacto = false }: { compacto?: boolean }) {
   const [indiceAtivo, setIndiceAtivo] = useState(0);
@@ -67,7 +67,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
       return () => window.clearTimeout(imediato);
     }
 
-    const tDigitando = window.setTimeout(() => setFase('digitando'), 700);
+    const tDigitando = window.setTimeout(() => setFase((f) => f === 'enviando' ? 'digitando' : f), 700);
     const tRespondido = window.setTimeout(() => setFase('respondido'), 1750);
 
     let tProximo: number | undefined;
@@ -97,7 +97,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
 
   const extratoBase = [
     {
-      descricao: 'Salário / Recebimento',
+      descricao: 'Salário',
       categoria: 'Receita',
       valor: 4800,
       tipo: 'receita' as const,
@@ -105,7 +105,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
       novo: false,
     },
     {
-      descricao: 'Aluguel mensal',
+      descricao: 'Aluguel',
       categoria: 'Moradia',
       valor: 1380,
       tipo: 'despesa' as const,
@@ -113,7 +113,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
       novo: false,
     },
     {
-      descricao: 'Farmácia central',
+      descricao: 'Farmácia',
       categoria: 'Saúde',
       valor: 64.9,
       tipo: 'despesa' as const,
@@ -202,7 +202,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
   return (
     <div
       id="simulador"
-      className="rounded-2xl border border-brand-gold-500/35 bg-[#06221A] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.65)] overflow-hidden"
+      className="@container rounded-3xl border border-white/15 bg-[#06221A] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.65)] overflow-hidden"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#051B14] px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2.5">
@@ -212,8 +212,8 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
             }`}
             aria-hidden="true"
           />
-          <span className="text-xs font-semibold tracking-wide text-white/90">
-            Demonstração automática · WhatsApp conectado ao Painel
+          <span className="text-sm @lg:text-base font-bold text-white">
+            Veja como funciona
           </span>
         </div>
 
@@ -221,15 +221,15 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
           type="button"
           onClick={() => setPausado((p) => !p)}
           aria-label={pausado ? 'Retomar demonstração automática' : 'Pausar demonstração automática'}
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-brand-gold-400 transition-colors hover:bg-white/10 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-2 text-xs font-semibold text-brand-gold-400 transition-colors hover:bg-white/10 cursor-pointer"
         >
           {pausado ? <Play size={11} aria-hidden="true" /> : <Pause size={11} aria-hidden="true" />}
-          <span>{pausado ? 'Retomar' : 'Ao vivo'}</span>
+          <span>{pausado ? 'Retomar' : 'Pausar'}</span>
         </button>
       </div>
 
       <div
-        className="flex flex-wrap gap-1.5 border-b border-white/10 bg-[#082C21] px-4 py-3 sm:px-5"
+        className="grid grid-cols-5 gap-1 @lg:gap-2 border-b border-white/10 bg-[#051B14] px-2 pb-3 @lg:px-5"
         role="tablist"
         aria-label="Etapas da demonstração no WhatsApp"
       >
@@ -241,19 +241,21 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
               key={item.id}
               type="button"
               role="tab"
+              aria-label={item.rotuloCurto}
               aria-selected={selecionado}
               aria-controls="painel-simulador-chat"
               onClick={() => selecionarCenario(idx)}
-              className={`relative overflow-hidden inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`relative overflow-hidden flex flex-col @lg:flex-row justify-center items-center gap-1 @lg:gap-2 rounded-xl py-2.5 text-[11px] @lg:text-[13px] font-semibold transition-all cursor-pointer ${
                 selecionado
                   ? 'bg-brand-gold-500 text-[#062119] shadow-sm'
                   : 'bg-white/6 text-[#C6DCD2] hover:bg-white/12 hover:text-white'
               }`}
             >
-              <Icone size={13} aria-hidden="true" />
-              <span>{item.rotuloCurto}</span>
+              <Icone size={16} aria-hidden="true" />
+              <span>{item.id === 'foto' ? 'Foto' : item.id === 'conta' ? 'Conta' : item.rotuloCurto}</span>
               {selecionado && !pausado && (
                 <span
+                  style={{ animationDuration: `${DURACAO_CICLO_MS}ms` }}
                   key={`prog-${idx}-${cicloKey}`}
                   aria-hidden="true"
                   className="lp-cycle-bar absolute inset-x-0 bottom-0 h-[3px] bg-[#062119]/40"
@@ -264,10 +266,10 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div className="md:col-span-6 border-b md:border-b-0 md:border-r border-white/10 bg-[#07261D] p-4 flex items-center justify-center">
-          <div className="w-full max-w-[304px] rounded-[2.2rem] border-[4px] border-[#1A3F32] bg-[#04140F] p-2 shadow-[0_22px_48px_-16px_rgba(0,0,0,0.85)] ring-1 ring-brand-gold-500/25">
-            <div className="overflow-hidden rounded-[1.75rem] bg-[#08221A] flex flex-col min-h-[432px]">
+      <div className="grid grid-cols-1 @[520px]:grid-cols-2 items-stretch">
+        <div className="min-w-0 border-b border-white/10 bg-[radial-gradient(ellipse_at_center,#17644c,#06241c_80%)] p-2 @2xl:p-4 flex items-center justify-center">
+          <div className="w-full max-w-[326px] rounded-[2.2rem] border-2 border-white/25 bg-[#030907] p-1.5 shadow-[0_22px_48px_-16px_rgba(0,0,0,0.85)] ring-1 ring-brand-gold-500/25">
+            <div className="overflow-hidden rounded-[1.75rem] bg-[#08221A] flex flex-col min-h-[480px]">
               <div className="relative flex items-center justify-between bg-[#061C15] px-4 pt-2.5 pb-1.5 text-[10px] font-semibold text-white/85 lp-mono">
                 <span>{cenario.horario}</span>
                 <div
@@ -286,7 +288,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
                     FZ
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold text-white leading-tight">FINALZAP IA</p>
+                    <p className="text-[13px] font-bold text-white leading-tight">FINALZAP IA</p>
                     <p className="text-[10px] text-[#9EDBC1] leading-tight">
                       {fase === 'digitando' ? STATUS_DIGITANDO[cenario.id] : 'online'}
                     </p>
@@ -301,16 +303,16 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
                 id="painel-simulador-chat"
                 role="tabpanel"
                 key={`phone-${cenario.id}-${cicloKey}`}
-                className="flex-1 space-y-2 bg-[#061D16] p-3"
+                className="flex-1 space-y-2.5 bg-[#061D16] p-2.5"
                 aria-live="polite"
               >
                 <div className="flex justify-center">
-                  <span className="rounded-md bg-black/35 px-2 py-0.5 text-[9px] font-medium text-[#A8C4B8]">
+                  <span className="rounded-md bg-black/35 px-2 py-0.5 text-[11px] font-medium text-[#A8C4B8]">
                     {cenario.tipoMidiaLabel}
                   </span>
                 </div>
 
-                <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-sm bg-[#10A36A] px-3 py-2 text-[#062119] shadow-sm lp-entry">
+                <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-sm bg-[#8DE8BD] px-3 py-2 text-[#062119] shadow-sm lp-entry">
                   {cenario.id === 'audio' && (
                     <div className="mb-1.5 flex items-center gap-1.5 text-[#062119]">
                       <Mic size={12} aria-hidden="true" />
@@ -334,7 +336,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
                     </div>
                   )}
 
-                  <p className="text-[11px] leading-snug font-semibold">{cenario.mensagemUsuario}</p>
+                  <p className="text-[13px] leading-snug font-medium">{cenario.mensagemUsuario}</p>
 
                   <div className="mt-1 flex items-center justify-end gap-1 text-[9px] font-semibold text-[#062119]/85 lp-mono">
                     <span>{cenario.horario}</span>
@@ -362,7 +364,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
                       <Sparkles size={11} aria-hidden="true" />
                       <span>FINALZAP IA</span>
                     </div>
-                    <div className="space-y-0.5 text-[11px] leading-snug">
+                    <div className="space-y-1 text-[13px] leading-snug">
                       {cenario.respostaBot.map((linha, i) => (
                         <p key={i} className={i === 0 ? 'font-semibold text-white' : 'text-[#CFE3D9]'}>
                           {linha}
@@ -377,7 +379,7 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
               </div>
 
               <div className="border-t border-white/10 bg-[#072119] px-3 py-2">
-                <div className="flex items-center justify-between rounded-full bg-white/8 px-3 py-1.5 text-[10px] text-[#9EB9AD]">
+                <div className="flex items-center justify-between rounded-full bg-white/8 px-3 py-1.5 text-xs text-[#BED5CB]">
                   <span>Mensagem, áudio ou foto...</span>
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-green-600 text-white">
                     <Mic size={11} aria-hidden="true" />
@@ -389,134 +391,74 @@ export default function MesaVivaSimulador({ compacto = false }: { compacto?: boo
           </div>
         </div>
 
-        <div className="md:col-span-6 bg-[#F5F8F4] p-4 sm:p-5 text-[#0F1B17] flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between border-b border-[#D7E1DB] pb-2.5">
-            <div className="flex items-center gap-2">
-              <Wallet size={15} className="text-brand-green-900" aria-hidden="true" />
-              <span className="text-xs font-bold text-brand-green-900">Painel Web · Ao Vivo</span>
+        <div className="flex min-w-0 flex-col justify-center gap-3 bg-[#F3F7F5] p-3 @2xl:p-4 text-[#102E25]">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <div className="flex items-center gap-2 text-sm font-bold">
+              <Wallet size={17} aria-hidden="true" /> Painel web
             </div>
-            <span
-              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition-colors ${
-                painelSincronizado
-                  ? 'bg-green-100 text-brand-green-900'
-                  : 'bg-[#FFF3CC] text-[#7A5905]'
-              }`}
-            >
-              <Check size={11} aria-hidden="true" />
-              {painelSincronizado ? 'Atualizado agora' : 'Recebendo...'}
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#09664C]">
+              {painelSincronizado && <Check size={14} aria-hidden="true" />}
+              {painelSincronizado ? 'Atualizado' : 'Sincronizando…'}
             </span>
           </div>
 
-          <div
-            key={`extrato-${cenario.id}-${fase}`}
-            className={`rounded-xl border p-3 transition-all ${
-              destaqueExtrato
-                ? 'border-brand-gold-500 bg-white shadow-sm lp-sync-flash'
-                : 'border-[#DCE6DF] bg-white/85'
-            }`}
-          >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[#476459]">Saldo atual do mês</span>
-              <span className="lp-mono text-base font-bold text-brand-green-900">
+          <div className={`overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 ${destaqueExtrato ? 'lp-sync-flash' : ''}`}>
+            <div className="bg-gradient-to-br from-[#11674F] to-[#073C30] px-4 py-3 text-white">
+              <p className="text-xs font-medium text-emerald-100">Saldo do mês</p>
+              <p className="mt-1 text-2xl @2xl:text-[28px] font-bold tracking-tight tabular-nums">
                 {formatarBRL(saldoAtual)}
-              </span>
+              </p>
             </div>
-
-            <ul className="mt-2.5 space-y-1.5">
-              {extratoItens.map((tx, idx) => (
-                <li
-                  key={`${tx.descricao}-${idx}`}
-                  className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs ${
-                    tx.novo
-                      ? 'bg-[#FFF8DF] ring-1 ring-brand-gold-500/50 font-semibold lp-entry'
-                      : 'bg-[#F5F8F4]'
-                  }`}
-                >
+            <ul aria-label="Movimentações" className="divide-y divide-[#E6EEE9]">
+              {extratoItens.map((tx) => (
+                <li key={tx.descricao} className={`flex items-center justify-between gap-2 px-3 py-2 ${tx.novo ? 'bg-[#FFF7DA] lp-entry' : ''}`}>
                   <div className="min-w-0">
-                    <p className="truncate text-[#0F1B17]">{tx.descricao}</p>
-                    <p className="text-[10px] text-[#537065]">
-                      {tx.categoria} · {tx.data}
-                    </p>
+                    <p className="text-[13px] font-semibold">{tx.descricao}</p>
+                    <p className="text-[11px] text-[#526D63]">{tx.categoria} · {tx.data}</p>
                   </div>
-                  <span
-                    className={`lp-mono shrink-0 text-xs font-bold ${
-                      tx.tipo === 'receita' ? 'text-brand-green-600' : 'text-brand-danger'
-                    }`}
-                  >
-                    {tx.tipo === 'receita' ? '+' : '-'} {formatarBRL(tx.valor)}
+                  <span className={`shrink-0 text-xs @2xl:text-[13px] font-bold tabular-nums ${tx.tipo === 'receita' ? 'text-[#087451]' : 'text-[#B83641]'}`}>
+                    {tx.tipo === 'receita' ? '+' : '−'} {formatarBRL(tx.valor)}
                   </span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div
-              key={`orc-${cenario.id}-${fase}`}
-              className={`rounded-xl border p-2.5 transition-all ${
-                destaqueOrcamento
-                  ? 'border-brand-gold-500 bg-white shadow-sm lp-sync-flash'
-                  : 'border-[#DCE6DF] bg-white/85'
-              }`}
-            >
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-bold text-brand-green-900">Orçamento · {orcamentoAtual.categoria}</span>
-                <span className="lp-mono font-bold text-brand-green-600">{pctOrcamento}%</span>
-              </div>
-              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#E1EAE4]">
-                <div
-                  className="h-full rounded-full bg-brand-green-600 transition-all duration-500"
-                  style={{ width: `${pctOrcamento}%` }}
-                />
-              </div>
-              <p className="mt-1.5 lp-mono text-[10px] text-[#4C685D]">
-                {formatarBRL(orcamentoAtual.usado)} de {formatarBRL(orcamentoAtual.limite)}
-              </p>
+          <div className={`rounded-2xl bg-white p-3 shadow-sm ring-1 ${destaqueOrcamento ? 'ring-brand-gold-500 lp-sync-flash' : 'ring-black/5'}`}>
+            <div className="flex items-center justify-between gap-1 text-xs font-bold">
+              <span>Orçamento · {orcamentoAtual.categoria}</span>
+              <span className="text-[#09664C]">{pctOrcamento}%</span>
             </div>
-
-            {destaqueAgenda ? (
-              <div className="rounded-xl border border-brand-gold-500 bg-white p-2.5 shadow-sm lp-sync-flash lp-entry">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-brand-green-900">Agenda · Prévia</span>
-                  <CalendarClock size={13} className="text-brand-gold-600" aria-hidden="true" />
-                </div>
-                <p className="mt-1 text-xs font-bold text-[#0F1B17]">
-                  {cenario.novoCompromisso?.titulo}
-                </p>
-                <p className="mt-0.5 text-[10px] text-[#4C685D]">
-                  {cenario.novoCompromisso?.horario} · {cenario.novoCompromisso?.recorrencia}
-                </p>
-              </div>
-            ) : (
-              <div
-                key={`cta-${cenario.id}-${fase}`}
-                className={`rounded-xl border p-2.5 transition-all ${
-                  destaqueContas
-                    ? 'border-brand-gold-500 bg-white shadow-sm lp-sync-flash'
-                    : 'border-[#DCE6DF] bg-white/85'
-                }`}
-              >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-brand-green-900">Próximo alerta 08h</span>
-                  <BellRing size={13} className="text-brand-gold-600" aria-hidden="true" />
-                </div>
-                <p className="mt-1 text-xs font-bold text-[#0F1B17]">
-                  {destaqueContas && cenario.novaConta
-                    ? cenario.novaConta.titulo
-                    : 'Cartão e contas do mês'}
-                </p>
-                <p className="mt-0.5 lp-mono text-[10px] text-[#4C685D]">
-                  {destaqueContas && cenario.novaConta
-                    ? `${formatarBRL(cenario.novaConta.valor)} · dia 18`
-                    : 'Aviso automático no WhatsApp'}
-                </p>
-              </div>
-            )}
+            <div className="my-2 h-2 overflow-hidden rounded-full bg-[#E1EAE4]">
+              <div className="h-full rounded-full bg-brand-green-600 transition-all duration-500" style={{ width: `${pctOrcamento}%` }} />
+            </div>
+            <p className="text-xs text-[#476459]">{formatarBRL(orcamentoAtual.usado)} de {formatarBRL(orcamentoAtual.limite)}</p>
           </div>
 
-          <p className="text-[10px] text-[#557065]">
-            Simulação ilustrativa em ciclo automático — clique nas abas acima para testar qualquer comando.
-          </p>
+          <div className={`flex items-center gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ${destaqueContas || destaqueAgenda ? 'ring-brand-gold-500 lp-sync-flash' : 'ring-black/5'}`}>
+            <span className="rounded-xl bg-[#FFF4CD] p-2 text-[#875C00]">
+              {destaqueAgenda ? <CalendarClock size={17} /> : <BellRing size={17} />}
+            </span>
+            <div className="text-xs">
+              {destaqueAgenda && cenario.novoCompromisso ? (
+                <>
+                  <p className="font-bold">{cenario.novoCompromisso.titulo}</p>
+                  <p className="text-[#476459]">{cenario.novoCompromisso.horario} · {cenario.novoCompromisso.recorrencia}</p>
+                </>
+              ) : destaqueContas && cenario.novaConta ? (
+                <>
+                  <p className="font-bold">{cenario.novaConta.titulo} · {formatarBRL(cenario.novaConta.valor)}</p>
+                  <p className="text-[#476459]">{cenario.novaConta.vencimento}</p>
+                </>
+              ) : (
+                <>
+                  <p className="font-bold">Próximo lembrete às 8h</p>
+                  <p className="text-[#476459]">Cartão e contas do mês</p>
+                </>
+              )}
+            </div>
+          </div>
+          <p className="text-center text-[11px] text-[#526D63]">Demonstração com dados fictícios</p>
         </div>
       </div>
     </div>
