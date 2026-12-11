@@ -1,57 +1,69 @@
-import { BellRing, CalendarClock, MessageSquareText, Wallet } from 'lucide-react';
-import Brand from '../Brand';
+import { ArrowRight } from 'lucide-react';
+import { rastrearCliqueAssinatura } from '../../lib/analytics';
+import { montarLinkCheckout } from '../../lib/seo';
 import MesaVivaSimulador from './MesaVivaSimulador';
-import { CinematicHero } from '../ui/cinematic-landing-hero';
-import { PRECO_MENSAL } from './dadosLanding';
 
 export default function HeroLanding() {
   return (
-    <CinematicHero
+    <section
       id="topo"
-      className="[--color-background:#07291F] [--color-foreground:#F7F9F6] [--color-muted-foreground:#D2E4DB] [--dh-accent:#187553]"
-      themeVariant="forest"
-      brandName="FINALZAP"
-      brandLogo="/finalzap-symbol.svg"
-      tagline1="Controle suas finanças e sua agenda"
-      tagline2="direto no WhatsApp."
-      taglineClassName="text-[clamp(2rem,6vw,5.5rem)] leading-[1.04]"
-      heroLead="Registre gastos por texto, áudio ou foto, acompanhe suas receitas e receba lembretes dos seus compromissos."
-      showFinalCta={false}
-      showDitherWave
-      ctaButtonsVariant="gold"
-      scrollDistancePx={7000}
-      dockCardAtEnd
-      cardCoverContent={
-        <div className="@container flex h-full w-full items-center justify-center bg-gradient-to-br from-[#194737] to-[#061D17] p-[5%]">
-          <div className="w-full max-w-5xl min-w-0 rounded-[clamp(0.75rem,2cqw,1.5rem)] border border-brand-gold-500/30 bg-[#0B3D2E]/70 p-[clamp(0.75rem,3.5cqw,3rem)]">
-            <Brand compact light />
-            <p className="mt-[clamp(0.25rem,2cqw,1.5rem)] text-[clamp(0.75rem,3.1cqw,2.75rem)] font-extrabold leading-tight text-white">
-              Controle sua agenda e as suas finanças na palma da sua mão, <span className="text-brand-gold-400">utilizando o WhatsApp e o FinalZap.</span>
+      className="relative overflow-hidden bg-[#07291F] lp-grid-dark text-white"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-gold-500/60 to-transparent"
+      />
+
+      <div className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-16 lg:pb-22">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5 space-y-6">
+            <h1 className="text-[2.25rem] sm:text-5xl lg:text-[3.25rem] font-extrabold leading-[1.06] tracking-[-0.03em] text-white">
+              <span className="text-brand-gold-400">FINALZAP</span> — Seu assistente pessoal inteligente
+            </h1>
+
+            <p className="max-w-xl text-xl sm:text-2xl font-semibold leading-snug">
+              Sua vida financeira e seus compromissos organizados em um só lugar:{' '}
+              <span className="text-brand-gold-400">no WhatsApp.</span>
             </p>
-            <p className="mt-[clamp(0.25rem,1.25cqw,1rem)] text-[clamp(0.75rem,1.75cqw,1.25rem)] font-semibold leading-snug text-emerald-100">
-              R$ {PRECO_MENSAL}/mês · Garantia de 7 dias
+
+            <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#D2E4DB]">
+              Mande um texto ou áudio para registrar seus gastos e receitas, organizar sua agenda
+              e receber lembretes automáticos. Tudo de forma simples, prática e inteligente,
+              sem precisar baixar outro aplicativo.
             </p>
+
+            <div className="space-y-4 pt-1">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+                <a
+                  href={montarLinkCheckout('hero_primario')}
+                  onClick={() => rastrearCliqueAssinatura('hero_primario')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 text-center rounded-xl bg-brand-gold-500 px-5 py-3.5 text-sm sm:text-[15px] font-extrabold text-[#062119] shadow-[0_18px_40px_-12px_rgba(212,164,23,0.55)] transition-all hover:bg-brand-gold-400 hover:-translate-y-0.5"
+                >
+                  <span>Quero organizar minha vida agora</span>
+                  <ArrowRight className="shrink-0" size={17} aria-hidden="true" />
+                </a>
+
+                <a
+                  href="#como-funciona"
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:border-brand-gold-400/50 hover:bg-white/10"
+                >
+                  Ver como funciona
+                </a>
+              </div>
+
+              <p className="text-sm font-medium text-[#B7D2C5]">
+                Sem fidelidade • Garantia de 7 dias.
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <MesaVivaSimulador />
           </div>
         </div>
-      }
-      cardAspectRatio={1200 / 630}
-      cardHeading="Seu dia em uma conversa"
-      cardDescription="Registre uma despesa na hora e consulte o saldo quando precisar. O FinalZap também ajuda a organizar sua agenda."
-      phoneContent={<MesaVivaSimulador compacto />}
-      phoneEyebrow="Assistente financeiro"
-      phoneTitle="FinalZap"
-      phoneAvatar="FZ"
-      metricValue={100}
-      metricLabel="Exemplo de saldo"
-      metricSublabel="R$"
-      phoneFeatures={[
-        { icon: <Wallet size={16} aria-hidden="true" />, title: 'Despesas', subtitle: 'Registre pelo chat', accent: 'emerald' },
-        { icon: <CalendarClock size={16} aria-hidden="true" />, title: 'Agenda', subtitle: 'Consulte seus compromissos', accent: 'emerald' },
-      ]}
-      badges={[
-        { icon: <MessageSquareText size={18} aria-hidden="true" />, title: 'Registro rápido', subtitle: 'Texto, áudio ou foto' },
-        { icon: <BellRing size={18} aria-hidden="true" />, title: 'Lembretes', subtitle: 'Avisos pelo WhatsApp' },
-      ]}
-    />
+      </div>
+    </section>
   );
 }
