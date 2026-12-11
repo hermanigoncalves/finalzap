@@ -495,6 +495,7 @@ export interface HeroPhoneFeatureConfig {
 
 export interface CinematicHeroProps extends React.HTMLAttributes<HTMLDivElement> {
   brandName?: string;
+  brandLogo?: string;
   brandClassName?: string;
   eyebrow?: string;
   tagline1?: string;
@@ -502,6 +503,7 @@ export interface CinematicHeroProps extends React.HTMLAttributes<HTMLDivElement>
   taglineClassName?: string;
   heroLead?: React.ReactNode;
   showInitialCta?: boolean;
+  showFinalCta?: boolean;
   ctaFootnote?: React.ReactNode;
   themeVariant?: "blue" | "forest";
   cardHeading?: string;
@@ -579,12 +581,14 @@ function findScrollContainer(el: HTMLElement | null): HTMLElement | Window {
 export function CinematicHero({
   brandName = "Sobers",
   brandClassName,
+  brandLogo,
   eyebrow,
   tagline1 = "Track the journey,",
   tagline2 = "not just the days.",
   taglineClassName,
   heroLead,
   showInitialCta = false,
+  showFinalCta = true,
   ctaFootnote,
   themeVariant = "blue",
   cardHeading = "Accountability, redefined.",
@@ -801,7 +805,7 @@ export function CinematicHero({
         .addLabel("demonstracao")
         .to({}, { duration: 2.5 })
         .set(".hero-text-wrapper", { autoAlpha: 0, pointerEvents: "none" })
-        .set(".cta-wrapper", { autoAlpha: 1, pointerEvents: "auto" })
+        .set(".cta-wrapper", { autoAlpha: 1, pointerEvents: showFinalCta ? "auto" : "none" })
         .to({}, { duration: 1.5 })
         .to(
           [".mockup-scroll-wrapper", ".card-left-text", ".card-right-text"],
@@ -863,7 +867,7 @@ export function CinematicHero({
       timelineRef.current = null;
       ctx.revert();
     };
-  }, [metricValue, scrollContainerRef, scrollDistancePx, hasCardCover, cardAspectRatio, dockCardAtEnd, showInitialCta, heroLead]);
+  }, [metricValue, scrollContainerRef, scrollDistancePx, hasCardCover, cardAspectRatio, dockCardAtEnd, showInitialCta, showFinalCta, heroLead]);
 
   const abrirDemonstracao: React.MouseEventHandler<HTMLAnchorElement> = (event) => {
     secondaryCta?.onClick?.(event);
@@ -1070,7 +1074,7 @@ export function CinematicHero({
             showDitherWave ? "inset-0" : "justify-center px-4 py-12"
           )}
         >
-          {(() => {
+          {showFinalCta && (() => {
             const ctaInner = (
               <>
                 <h2
@@ -1155,6 +1159,15 @@ export function CinematicHero({
 
             <div className="relative w-full h-full max-w-7xl mx-auto px-4 lg:px-12 flex flex-col justify-evenly lg:grid lg:grid-cols-3 items-center lg:gap-8 z-10 py-6 lg:py-0">
               <div className="card-right-text gsap-reveal order-1 lg:order-3 flex justify-center lg:justify-end z-20 w-full">
+                {brandLogo ? (
+                  <img
+                    src={brandLogo}
+                    alt={"Logo " + brandName}
+                    width={224}
+                    height={224}
+                    className="h-20 w-20 object-contain drop-shadow-2xl md:h-28 md:w-28 lg:h-56 lg:w-56"
+                  />
+                ) : (
                 <h2
                   className={cn(
                     "font-black uppercase tracking-tighter text-card-silver-matte lg:mt-0",
@@ -1164,6 +1177,7 @@ export function CinematicHero({
                 >
                   {brandName}
                 </h2>
+                )}
               </div>
 
               <div id={phoneContent ? "simulador" : undefined} className="mockup-scroll-wrapper order-2 lg:order-2 relative w-full h-[380px] lg:h-[600px] flex items-center justify-center z-10" style={{ perspective: "1000px" }}>
