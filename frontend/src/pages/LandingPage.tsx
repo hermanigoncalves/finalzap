@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import LayoutPublico from '../components/landing/LayoutPublico';
 import HeroLanding from '../components/landing/HeroLanding';
-import MesaVivaSimulador from '../components/landing/MesaVivaSimulador';
 import CardsProblemasSolucoes from '../components/landing/CardsProblemasSolucoes';
 import { ITENS_INCLUSOS_PLANO, PASSOS_ATIVACAO, PERGUNTAS_FAQ, PRECO_DIARIO, PRECO_MENSAL } from '../components/landing/dadosLanding';
 import { GUIAS_SEO } from '../content/guiasSeo';
@@ -75,12 +74,6 @@ export default function LandingPage() {
   return (
     <LayoutPublico isHome origemMobileCta="barra_mobile">
       <HeroLanding />
-
-      <section aria-label="Demonstração do FinalZap" className="bg-[#07291F] px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl">
-          <MesaVivaSimulador />
-        </div>
-      </section>
 
       <section className="border-y border-[#D4E0D8] bg-[#ECF3EE]">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

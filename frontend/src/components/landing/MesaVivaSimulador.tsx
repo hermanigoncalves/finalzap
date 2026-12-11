@@ -48,7 +48,7 @@ type FaseAnimacao = 'enviando' | 'digitando' | 'respondido';
 
 const DURACAO_CICLO_MS = 4800;
 
-export default function MesaVivaSimulador() {
+export default function MesaVivaSimulador({ compacto = false }: { compacto?: boolean }) {
   const [indiceAtivo, setIndiceAtivo] = useState(0);
   const [fase, setFase] = useState<FaseAnimacao>('enviando');
   const [pausado, setPausado] = useState(false);
@@ -141,6 +141,63 @@ export default function MesaVivaSimulador() {
   const destaqueOrcamento = painelSincronizado && cenario.moduloImpactado === 'orcamento';
   const destaqueContas = painelSincronizado && cenario.moduloImpactado === 'contas';
   const destaqueAgenda = painelSincronizado && cenario.moduloImpactado === 'agenda';
+
+  if (compacto) {
+    return (
+      <div className="flex h-full min-h-0 flex-col bg-[#062119] pt-10 pb-4 text-white">
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 pb-2">
+          <div>
+            <p className="text-sm font-bold">FinalZap</p>
+            <p className="text-[10px] text-emerald-100/80">Demonstração ilustrativa</p>
+          </div>
+          <button
+            type="button"
+            aria-label={pausado ? 'Retomar demonstração' : 'Pausar demonstração'}
+            onClick={() => setPausado(!pausado)}
+            className="rounded-lg p-2 text-brand-gold-400 focus-visible:outline-2"
+          >
+            {pausado ? <Play size={16} /> : <Pause size={16} />}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-1 border-b border-white/10 p-2" aria-label="Cenários de demonstração">
+          {CENARIOS_SIMULADOR.map((item, index) => {
+            const Icone = ICONE_CENARIO[item.id];
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={indiceAtivo === index}
+                onClick={() => selecionarCenario(index)}
+                className={'flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-semibold focus-visible:outline-2 ' + (indiceAtivo === index ? 'bg-brand-gold-500 text-[#062119]' : 'bg-white/10 text-white')}
+              >
+                <Icone size={12} aria-hidden="true" />
+                {item.rotuloCurto}
+              </button>
+            );
+          })}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 text-[11px] leading-relaxed" tabIndex={0} aria-label="Conversa de demonstração">
+          <div className="ml-4 rounded-2xl rounded-tr-sm bg-[#10A36A] p-2.5 text-[#062119]">
+            {cenario.detalheMidia && <p className="mb-1 text-[10px] font-bold">{cenario.detalheMidia}</p>}
+            <p className="break-words">{cenario.mensagemUsuario}</p>
+          </div>
+          <div className="mt-3 mr-3 rounded-2xl rounded-tl-sm border border-white/10 bg-[#0B3D2E] p-2.5">
+            {painelSincronizado
+              ? cenario.respostaBot.map((linha) => <p key={linha} className="break-words">{linha}</p>)
+              : <p className="text-emerald-100/80">{STATUS_DIGITANDO[cenario.id]}</p>}
+          </div>
+          {painelSincronizado && (
+            <div className="mt-3 rounded-xl border border-brand-gold-500/30 bg-white/5 p-2.5">
+              <p className="text-[10px] text-emerald-100/80">Saldo ilustrativo atualizado</p>
+              <p className="text-base font-bold text-brand-gold-400">{formatarBRL(saldoAtual)}</p>
+              {cenario.novaConta && <p className="mt-1">{cenario.novaConta.titulo} · {cenario.novaConta.vencimento}</p>}
+              {cenario.novoCompromisso && <p className="mt-1">{cenario.novoCompromisso.titulo} · {cenario.novoCompromisso.horario}</p>}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

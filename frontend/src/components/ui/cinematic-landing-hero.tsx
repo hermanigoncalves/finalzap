@@ -19,6 +19,16 @@ const INJECTED_STYLES = `
       .cinematic-track .cinematic-stage { position: relative; height: auto; min-height: 0; }
       .cinematic-track .hero-text-wrapper { position: relative; padding-block: 3rem; }
       .cinematic-track .cta-wrapper, .cinematic-track .cinematic-card-layer { display: none; }
+      .cinematic-demo .cinematic-stage { display: block; }
+      .cinematic-demo .cinematic-card-layer { display: flex; position: relative; }
+      .cinematic-demo .main-card { visibility: visible; width: 100%; height: auto; border-radius: 0; }
+      .cinematic-demo .card-cover-overlay,
+      .cinematic-demo .card-left-text,
+      .cinematic-demo .card-right-text,
+      .cinematic-demo .floating-badge { display: none; }
+      .cinematic-demo .main-card > .relative { display: block; }
+      .cinematic-demo .mockup-scroll-wrapper { visibility: visible; height: 600px; }
+      .cinematic-demo .mockup-scroll-wrapper > div { transform: none; }
   }
 
   .film-grain {
@@ -497,6 +507,7 @@ export interface CinematicHeroProps extends React.HTMLAttributes<HTMLDivElement>
   cardHeading?: string;
   cardDescription?: React.ReactNode;
   cardCoverImage?: string;
+  cardCoverContent?: React.ReactNode;
   cardCoverAlt?: string;
   cardCoverHref?: string;
   cardAspectRatio?: number;
@@ -508,6 +519,7 @@ export interface CinematicHeroProps extends React.HTMLAttributes<HTMLDivElement>
   ctaDescription?: string;
   showDitherWave?: boolean;
   ctaButtonsVariant?: "modern" | "dither" | "gold";
+  phoneContent?: React.ReactNode;
   phoneEyebrow?: string;
   phoneTitle?: string;
   phoneAvatar?: string;
@@ -582,6 +594,7 @@ export function CinematicHero({
     </>
   ),
   cardCoverImage,
+  cardCoverContent,
   cardCoverAlt = "Preview",
   cardCoverHref,
   cardAspectRatio,
@@ -593,6 +606,7 @@ export function CinematicHero({
   ctaDescription = "Join thousands of others in the 12-step program and take control of your timeline today.",
   showDitherWave = false,
   ctaButtonsVariant = "modern",
+  phoneContent,
   phoneEyebrow = "Today",
   phoneTitle = "Journey",
   phoneAvatar = "JS",
@@ -614,11 +628,13 @@ export function CinematicHero({
   const mockupRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLElement | Window | null>(null);
 
+  const hasCardCover = Boolean(cardCoverContent || cardCoverImage);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const isForest = themeVariant === "forest";
   const ringStroke = isForest ? "#D4A417" : "#3B82F6";
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px), (pointer: coarse)").matches) return;
+    if (phoneContent || window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px), (pointer: coarse)").matches) return;
 
     let frameId = 0;
 
@@ -657,7 +673,7 @@ export function CinematicHero({
       window.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(frameId);
     };
-  }, [scrollContainerRef]);
+  }, [scrollContainerRef, phoneContent]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)").matches) return;
@@ -716,8 +732,8 @@ export function CinematicHero({
     const initialCard = getCollapsedCardMetrics();
 
     const ctx = gsap.context(() => {
-      gsap.set(".text-track", { y: 24, scale: 0.97, rotationX: -6 });
-      gsap.set(".text-days", { autoAlpha: 1 });
+      gsap.set(".text-track", { autoAlpha: 0, y: 60, scale: 0.85, filter: "blur(20px)", rotationX: -20 });
+      gsap.set(".text-days", { autoAlpha: 1, clipPath: "inset(-30% 100% -30% -10%)" });
       if (showInitialCta || heroLead) {
         gsap.set(".hero-initial-extra", { y: 12 });
       }
@@ -729,7 +745,7 @@ export function CinematicHero({
         borderRadius: `${initialCard.borderRadius}px`,
         autoAlpha: 1,
       });
-      if (cardCoverImage) {
+      if (hasCardCover) {
         gsap.set(".card-cover-overlay", { autoAlpha: 1, scale: 1 });
       }
       gsap.set([".card-left-text", ".card-right-text", ".mockup-scroll-wrapper", ".floating-badge", ".phone-widget"], { autoAlpha: 0 });
@@ -757,6 +773,7 @@ export function CinematicHero({
         },
       });
 
+      timelineRef.current = scrollTl;
       scrollTl
         .to([".hero-text-wrapper", ".bg-grid-theme"], { scale: 1.15, filter: "blur(20px)", opacity: 0.2, ease: "power2.inOut", duration: 2 }, 0)
         .set(".hero-text-wrapper", { pointerEvents: "none" }, 0.4)
@@ -764,7 +781,7 @@ export function CinematicHero({
         .to({}, { duration: 0.5 })
         .to(".main-card", { width: "100%", height: "100%", borderRadius: "0px", ease: "power3.inOut", duration: 1.5 }, "expand");
 
-      if (cardCoverImage) {
+      if (hasCardCover) {
         scrollTl.to(".card-cover-overlay", { autoAlpha: 0, scale: 1.05, ease: "power2.inOut", duration: 1.1 }, "expand");
       }
 
@@ -781,6 +798,7 @@ export function CinematicHero({
         .fromTo(".floating-badge", { y: 100, autoAlpha: 0, scale: 0.7, rotationZ: -10 }, { y: 0, autoAlpha: 1, scale: 1, rotationZ: 0, ease: "back.out(1.5)", duration: 1.5, stagger: 0.2 }, "-=2.0")
         .fromTo(".card-left-text", { x: -50, autoAlpha: 0 }, { x: 0, autoAlpha: 1, ease: "power4.out", duration: 1.5 }, "-=1.5")
         .fromTo(".card-right-text", { x: 50, autoAlpha: 0, scale: 0.8 }, { x: 0, autoAlpha: 1, scale: 1, ease: "expo.out", duration: 1.5 }, "<")
+        .addLabel("demonstracao")
         .to({}, { duration: 2.5 })
         .set(".hero-text-wrapper", { autoAlpha: 0, pointerEvents: "none" })
         .set(".cta-wrapper", { autoAlpha: 1, pointerEvents: "auto" })
@@ -823,7 +841,7 @@ export function CinematicHero({
           "pullback"
         );
 
-      if (cardCoverImage) {
+      if (hasCardCover) {
         scrollTl.to(".card-cover-overlay", { autoAlpha: 1, scale: 1, ease: "power2.inOut", duration: 1.3 }, "pullback+=0.25");
       }
 
@@ -842,9 +860,24 @@ export function CinematicHero({
 
     return () => {
       cancelAnimationFrame(rafId);
+      timelineRef.current = null;
       ctx.revert();
     };
-  }, [metricValue, scrollContainerRef, scrollDistancePx, cardCoverImage, cardAspectRatio, dockCardAtEnd, showInitialCta, heroLead]);
+  }, [metricValue, scrollContainerRef, scrollDistancePx, hasCardCover, cardAspectRatio, dockCardAtEnd, showInitialCta, heroLead]);
+
+  const abrirDemonstracao: React.MouseEventHandler<HTMLAnchorElement> = (event) => {
+    secondaryCta?.onClick?.(event);
+    if (event.defaultPrevented || secondaryCta?.href !== "#simulador" || !phoneContent) return;
+    event.preventDefault();
+    const timeline = timelineRef.current;
+    const trigger = timeline?.scrollTrigger;
+    if (timeline && trigger) {
+      const progress = timeline.labels.demonstracao / timeline.duration();
+      trigger.scroll(trigger.start + (trigger.end - trigger.start) * progress);
+    } else {
+      trackRef.current?.querySelector("#simulador")?.scrollIntoView({ block: "center" });
+    }
+  };
 
   const renderCtaBlock = (compact = false) => {
     const primaryHref = primaryCta?.href ?? "#";
@@ -875,7 +908,7 @@ export function CinematicHero({
             {secondaryCta && (
               <a
                 href={secondaryHref}
-                onClick={secondaryCta?.onClick}
+                onClick={abrirDemonstracao}
                 target={secondaryCta.target}
                 rel={secondaryRel}
                 aria-label={secondaryCta.ariaLabel ?? secondaryCta.label}
@@ -910,7 +943,7 @@ export function CinematicHero({
             <DitherButton
               quiet
               href={secondaryHref}
-              onClick={secondaryCta?.onClick}
+              onClick={abrirDemonstracao}
               target={secondaryCta?.target}
               rel={secondaryRel}
               aria-label={secondaryCta?.ariaLabel ?? secondaryCta?.label ?? "Learn more"}
@@ -948,7 +981,7 @@ export function CinematicHero({
           </a>
           <a
             href={secondaryHref}
-            onClick={secondaryCta?.onClick}
+            onClick={abrirDemonstracao}
             target={secondaryCta?.target}
             rel={secondaryRel}
             aria-label={secondaryCta?.ariaLabel ?? `${secondaryCta?.sublabel ?? "Get it on"} ${secondaryCta?.label ?? "Google Play"}`}
@@ -977,7 +1010,7 @@ export function CinematicHero({
   return (
     <div
       ref={trackRef}
-      className={cn("cinematic-track relative w-full", className)}
+      className={cn("cinematic-track relative w-full", phoneContent && "cinematic-demo", className)}
       style={{ "--cinematic-track-height": `calc(100svh + ${scrollDistancePx}px)` } as React.CSSProperties}
       {...props}
     >
@@ -1085,14 +1118,14 @@ export function CinematicHero({
             )}
           >
             <div className="card-sheen" aria-hidden="true" />
-            {cardCoverImage && (
+            {hasCardCover && (
               <div
                 className={cn(
                   "card-cover-overlay absolute inset-0 z-30 overflow-hidden ring-1 ring-white/15",
                   isForest ? "bg-[#061D17]" : "bg-[#09122B]"
                 )}
               >
-                {cardCoverHref ? (
+                {cardCoverContent ?? (cardCoverHref ? (
                   <a
                     href={cardCoverHref}
                     target="_blank"
@@ -1116,7 +1149,7 @@ export function CinematicHero({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-white/10 pointer-events-none" />
                   </>
-                )}
+                ))}
               </div>
             )}
 
@@ -1133,7 +1166,7 @@ export function CinematicHero({
                 </h2>
               </div>
 
-              <div className="mockup-scroll-wrapper order-2 lg:order-2 relative w-full h-[380px] lg:h-[600px] flex items-center justify-center z-10" style={{ perspective: "1000px" }}>
+              <div id={phoneContent ? "simulador" : undefined} className="mockup-scroll-wrapper order-2 lg:order-2 relative w-full h-[380px] lg:h-[600px] flex items-center justify-center z-10" style={{ perspective: "1000px" }}>
                 <div className="relative w-full h-full flex items-center justify-center transform scale-[0.65] md:scale-85 lg:scale-100">
                   <div
                     ref={mockupRef}
@@ -1151,7 +1184,7 @@ export function CinematicHero({
                         <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse" />
                       </div>
 
-                      {renderDitherPhoneScreen ? (
+                      {phoneContent ?? (renderDitherPhoneScreen ? (
                         <>
                           <DitherWave className="dh-wave--phone" />
                           <div className="relative z-10 w-full h-full pt-11 px-3.5 pb-6 flex flex-col justify-between">
@@ -1384,7 +1417,7 @@ export function CinematicHero({
                             <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-[110px] h-[4px] bg-white/20 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.5)]" />
                           </div>
                         </>
-                      )}
+                      ))}
                     </div>
                   </div>
 
